@@ -31,7 +31,6 @@ class MapaScreen extends StatefulWidget {
 }
 
 class _MapaScreenState extends State<MapaScreen> {
-  // Posição inicial enquanto a localização real não chega (PUC Minas - Praça da Liberdade)
   static const LatLng _posicaoInicial = LatLng(-19.9327, -43.9378);
 
   GoogleMapController? _mapController;
@@ -56,11 +55,9 @@ class _MapaScreenState extends State<MapaScreen> {
 
   void _onMapCreated(GoogleMapController controller) {
     _mapController = controller;
-    // Se a localização chegou antes do mapa ficar pronto, centraliza agora
     if (_posicaoAtual != null) _centralizarNaPosicao(_posicaoAtual!);
   }
 
-  /// Verifica se o serviço de localização está ligado e se o app tem permissão.
   Future<void> _verificarPermissoes() async {
     final servicoAtivo = await Geolocator.isLocationServiceEnabled();
     if (!servicoAtivo) {
@@ -83,7 +80,6 @@ class _MapaScreenState extends State<MapaScreen> {
     }
   }
 
-  /// Pega a localização atual, converte em endereço e atualiza o mapa.
   Future<void> _obterLocalizacao() async {
     setState(() {
       _carregando = true;
@@ -126,7 +122,6 @@ class _MapaScreenState extends State<MapaScreen> {
     }
   }
 
-  /// Converte latitude/longitude em um endereço legível (geocodificação reversa).
   Future<String?> _buscarEndereco(Position posicao) async {
     try {
       final locais = await Geocoding().placemarkFromCoordinates(
@@ -138,7 +133,6 @@ class _MapaScreenState extends State<MapaScreen> {
       final local = locais.first;
       final cidade = local.locality ?? local.subAdministrativeArea;
 
-      // Em alguns aparelhos o campo "street" já vem com o endereço completo
       final rua = local.street;
       if (rua != null && cidade != null && rua.contains(cidade)) return rua;
 
@@ -151,7 +145,6 @@ class _MapaScreenState extends State<MapaScreen> {
 
       return partes.isEmpty ? null : partes.join(', ');
     } catch (_) {
-      // Sem internet ou geocoder indisponível: mostra só as coordenadas
       return null;
     }
   }
